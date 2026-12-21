@@ -108,7 +108,7 @@ namespace SeamlessFixes
             return false;
         }
 
-        public static bool CollectLayer_Prefix(Section section, Matrix4x4 matrix, Type layerType, Material overrideMaterial)
+        public static bool CollectLayer_Prefix(Section section, Matrix4x4 matrix, Type layerType, Material materialOverride)
         {
             if (layerType != typeof(SectionLayer_FogOfWar))
             {
@@ -137,7 +137,7 @@ namespace SeamlessFixes
             {
                 LayerSubMesh sm = subMeshes[i];
                 if (sm == null || !sm.finalized || sm.disabled || sm.mesh == null) continue;
-                Material mat = overrideMaterial != null ? overrideMaterial : sm.material;
+                Material mat = materialOverride != null ? materialOverride : sm.material;
                 if (mat == null) continue;
                 Graphics.DrawMesh(sm.mesh, matrix, mat, sm.renderLayer);
             }
