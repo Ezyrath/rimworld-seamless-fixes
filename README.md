@@ -2,7 +2,7 @@
 
 Lightweight Harmony compatibility and performance fixes for **RimWorld 1.7** when playing with **RimExodus (Seamless World)** alongside **Dubs Bad Hygiene** and/or **Weather Reimagined**.
 
-Both patch modules are independent and soft-activated at startup: only Harmony is required, and each module activates automatically if its target mod is present in the active load order.
+All patch modules are independent and soft-activated at startup: only Harmony is required, and each module activates automatically if its target mod is present in the active load order.
 
 ---
 
@@ -30,6 +30,14 @@ When **`Hide weather under roofs`** is enabled in *Weather Reimagined* (`EvilEye
 - Merges each ready neighbor map's `RoofGrid` into horizontal strips (`IsCellCovered`, respecting *Weather Reimagined*'s **`Also under mountains`** setting) clipped to that neighbor's Voronoi cell with continuous world-space `UV = (x, z)` tiling.
 - Keeps steady-state rendering at **zero per-frame allocations and zero per-frame mesh rebuilds**: the cached mesh only invalidates when a neighboring hexagon finishes generating, the focused map changes, or `RoofGrid.SetRoof` mutates a roof (coalesced with a `0.5s` debounce).
 - Skips redundant `WetterMod.WetterZeichnen` calls during `MapRenderScope.NeighborActive` to prevent `Freiflaeche` cache thrashing if *RimExodus* native neighbor rendering is toggled on.
+
+### 3. RimExodus 1.7 — Bright `250x250` Rectangular Weather & Night Lighting Seam
+
+In RimWorld 1.7's Waylith renderer, `RimExodus.SeamlessTileRenderer` submits neighbor `SkyTintQuad` (`MatBases.LightOverlay`, native `renderQueue = 3100`) and neighbor `SectionLayer_FogOfWar` (native `renderQueue = 3175`) through `frameworkTerrain` (`BackgroundQueue`, before `renderQueue = 2000`). As a result, any weather overlay or mote rendered at `renderQueue = 3000..3002` (such as *Weather Reimagined*'s `WR_MoteTree` / `WR_MoteGround` rain, snow, and fog) is multiplied by overcast/night sky darkening inside `Find.CurrentMap`'s `[0..250] x [0..250]` square, while remaining undarkened and washed-out bright outside `[0..250] x [0..250]`.
+
+**What the patch does (`RimExodusSkyTintSeamlessFix.cs`):**
+- Submits neighbor `AddSkyTintQuad` (`MatBases.LightOverlay`) directly at its native `renderQueue = 3100` (`Graphics.DrawMesh`), matching `Find.CurrentMap`'s `SectionLayer_LightingOverlay` across `[0..Size)` boundaries during storms and at night.
+- Submits neighbor `SectionLayer_FogOfWar` at its native `renderQueue = 3175` (after `LightOverlay`), preserving identical unexplored mountain fog colors (including *Fog Color Changer*) across map borders.
 
 ---
 

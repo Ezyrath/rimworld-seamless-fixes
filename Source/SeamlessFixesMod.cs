@@ -27,9 +27,10 @@ namespace SeamlessFixes
                 }
             }
 
+            bool rxSkyPatched = RimExodusSkyTintSeamlessFix.TryInstall(harmony);
             bool wrPatched = WeatherReimaginedSeamlessFix.TryInstall(harmony);
 
-            Log.Message($"[SeamlessFixes] Initialized (DubsBadHygiene={dbhPatched}, WeatherReimagined={wrPatched}).");
+            Log.Message($"[SeamlessFixes] Initialized (DubsBadHygiene={dbhPatched}, RimExodusSkyTint={rxSkyPatched}, WeatherReimagined={wrPatched}).");
         }
     }
 }

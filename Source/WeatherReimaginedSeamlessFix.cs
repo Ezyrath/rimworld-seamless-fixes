@@ -81,8 +81,7 @@ namespace SeamlessFixes
         private static List<Vector3> wrVerts;
         private static List<Vector2> wrUvs;
         private static List<int> wrTris;
-        private static ICollection wrFrisch;
-        private static MethodInfo wrFrischClear;
+        private static Action wrFrischClearAction;
         private static FieldInfo wrBergeField;
 
         // Optional RimExodus reflection hooks
@@ -136,8 +135,16 @@ namespace SeamlessFixes
                 wrTris = AccessTools.Field(freiflaecheType, "sammelDreiecke")?.GetValue(null) as List<int>;
 
                 object frischObj = AccessTools.Field(freiflaecheType, "frisch")?.GetValue(null);
-                wrFrisch = frischObj as ICollection;
-                wrFrischClear = frischObj?.GetType().GetMethod("Clear", BindingFlags.Public | BindingFlags.Instance);
+                MethodInfo frischClearMethod = frischObj?.GetType().GetMethod(
+                    "Clear",
+                    BindingFlags.Public | BindingFlags.Instance,
+                    null,
+                    Type.EmptyTypes,
+                    null);
+                if (frischObj != null && frischClearMethod != null)
+                {
+                    wrFrischClearAction = (Action)Delegate.CreateDelegate(typeof(Action), frischObj, frischClearMethod);
+                }
                 wrBergeField = AccessTools.Field(freiflaecheType, "Berge");
 
                 MethodInfo fuerMethod = AccessTools.Method(
@@ -150,7 +157,7 @@ namespace SeamlessFixes
                     new Type[] { typeof(Map), typeof(bool), typeof(bool), typeof(bool), typeof(Mesh) });
 
                 if (wrVerts == null || wrUvs == null || wrTris == null ||
-                    frischObj == null || wrFrischClear == null ||
+                    wrFrischClearAction == null ||
                     fuerMethod == null || bauenMethod == null)
                 {
                     Log.Warning("[SeamlessFixes] Weather Reimagined detected, but LivingWeather.Freiflaeche signature changed; skipping seamless weather patch.");
@@ -309,10 +316,7 @@ namespace SeamlessFixes
             if (hash != lastTopologyHash)
             {
                 lastTopologyHash = hash;
-                if (wrFrisch == null || wrFrisch.Count > 0)
-                {
-                    wrFrischClear.Invoke(wrFrisch, null);
-                }
+                wrFrischClearAction();
             }
         }
 

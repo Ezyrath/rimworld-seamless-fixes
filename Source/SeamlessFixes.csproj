@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>SeamlessFixes</AssemblyName>
     <RootNamespace>SeamlessFixes</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>false</ImplicitUsings>
@@ -51,6 +51,10 @@
     </Reference>
     <Reference Include="UnityStubs">
       <HintPath>$(RimWorldManagedDir)/UnityStubs.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Waylith" Condition="Exists('$(RimWorldManagedDir)/Waylith.dll')">
+      <HintPath>$(RimWorldManagedDir)/Waylith.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="0Harmony">

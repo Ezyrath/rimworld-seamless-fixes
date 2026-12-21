@@ -3,7 +3,7 @@
   <name>RimWorld Seamless Fixes (DBH &amp; Weather Reimagined)</name>
   <author>Ezyrath</author>
   <packageId>ezyrath.seamlessfixes</packageId>
-  <modVersion>1.1.0</modVersion>
+  <modVersion>1.2.0</modVersion>
   <url>https://github.com/Ezyrath/rimworld-seamless-fixes</url>
   <supportedVersions>
     <li>1.7</li>
@@ -25,5 +25,6 @@
   </loadAfter>
   <description>Lightweight Harmony compatibility &amp; performance fixes for RimWorld 1.7 with RimExodus Seamless World:
 - Dubs Bad Hygiene: fixes IndexOutOfRangeException OnGUI freezes, out-of-bounds seam lookups, dynamic map resizing, and Map.uniqueID cache collisions across multi-tile / multi-layer maps.
+- RimExodus Lighting &amp; Fog Queue Alignment: submits neighbor SkyTintQuad (LightOverlay, queue 3100) and neighbor SectionLayer_FogOfWar (queue 3175) at their native Waylith render queues instead of BackgroundQueue, eliminating the bright 250x250 rectangular weather/mote lighting seam during storms and at night.
 - Weather Reimagined: extends cached outdoor weather meshes seamlessly across loaded neighboring hexagons using an exact Voronoi half-plane partition while preserving per-map roof and mountain cutouts with zero per-frame mesh rebuilds.</description>
 </ModMetaData>
